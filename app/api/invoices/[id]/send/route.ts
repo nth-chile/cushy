@@ -67,7 +67,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       pdfFilename: `invoice-${invoice.number}.pdf`,
     });
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "send failed";
+    const authFailed = (err as { code?: string })?.code === "EAUTH";
+    const msg = authFailed
+      ? "Gmail rejected the login. The Gmail app password is wrong or revoked: make a new one and update GMAIL_APP_PASSWORD."
+      : err instanceof Error
+        ? err.message
+        : "send failed";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 
