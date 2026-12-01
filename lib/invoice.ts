@@ -22,3 +22,11 @@ export function renderTemplate(template: string, vars: Record<string, string | n
     return v === undefined || v === null ? "" : String(v);
   });
 }
+
+// The month an invoice bills for. Invoices go out either at the end of the month
+// they cover or in the first few days after, so look back a week from the issue date.
+export function billingMonth(issuedDate: string): string {
+  const d = new Date(`${issuedDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 7);
+  return d.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+}

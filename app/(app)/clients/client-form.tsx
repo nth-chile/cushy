@@ -140,7 +140,8 @@ export default function ClientForm({ initial }: { initial?: ClientInitial }) {
         </TextField>
         <p className="text-xs text-muted">
           Available variables: <code>{"{{number}}"}</code>, <code>{"{{businessName}}"}</code>,{" "}
-          <code>{"{{contactName}}"}</code>, <code>{"{{clientName}}"}</code>
+          <code>{"{{contactName}}"}</code>, <code>{"{{clientName}}"}</code>, <code>{"{{month}}"}</code>{" "}
+          (the month billed, e.g. an invoice issued Nov 1 is for October)
         </p>
       </fieldset>
 

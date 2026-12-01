@@ -11,7 +11,7 @@ import {
   TextField,
   buttonVariants,
 } from "@heroui/react";
-import { formatMoney, lineItemTotal, renderTemplate } from "@/lib/invoice";
+import { billingMonth, formatMoney, lineItemTotal, renderTemplate } from "@/lib/invoice";
 import { todayISO } from "@/lib/time";
 import { StatusDropdown } from "../status-dropdown";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -261,6 +261,7 @@ function SendDialog({
     businessName,
     contactName: primary?.name ?? "",
     clientName: client.name,
+    month: billingMonth(invoice.issuedDate),
   };
 
   const [to, setTo] = useState<string[]>(client.contacts.filter((c) => c.isPrimary).map((c) => c.email));
