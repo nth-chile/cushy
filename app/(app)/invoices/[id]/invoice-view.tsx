@@ -51,6 +51,8 @@ export default function InvoiceView({
   const [items, setItems] = useState(initialItems);
   const [showSend, setShowSend] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Bumped after every save so the embedded PDF preview reloads with the latest data.
+  const [pdfVersion, setPdfVersion] = useState(0);
 
   const total = items.reduce((sum, it) => sum + lineItemTotal(it), 0);
 
@@ -63,13 +65,14 @@ export default function InvoiceView({
     if (res.ok) {
       const updated = await res.json();
       setInvoice(updated);
+      setPdfVersion((v) => v + 1);
       router.refresh();
     }
   }
 
   async function saveItems(newItems: LineItem[]) {
     setItems(newItems);
-    await fetch(`/api/invoices/${invoice.id}`, {
+    const res = await fetch(`/api/invoices/${invoice.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -80,6 +83,7 @@ export default function InvoiceView({
         })),
       }),
     });
+    if (res.ok) setPdfVersion((v) => v + 1);
   }
 
   async function duplicate() {
@@ -112,12 +116,11 @@ export default function InvoiceView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
-            href={`/api/invoices/${invoice.id}/pdf`}
-            target="_blank"
-            rel="noreferrer"
+            href={`/api/invoices/${invoice.id}/pdf?download=1`}
+            download
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            Preview PDF
+            Download PDF
           </a>
           <Button variant="primary" size="sm" onPress={() => setShowSend(true)}>
             Compose email
@@ -200,6 +203,15 @@ export default function InvoiceView({
           </Button>
           <div className="flex justify-end pt-2 text-sm font-medium">Total: {formatMoney(total)}</div>
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-lg font-medium">Preview</h2>
+        <iframe
+          title={`Invoice #${invoice.number} PDF preview`}
+          src={`/api/invoices/${invoice.id}/pdf?v=${pdfVersion}#toolbar=0&navpanes=0&view=FitH`}
+          className="mx-auto block aspect-[8.5/11] w-full max-w-3xl rounded-lg border border-default bg-white"
+        />
       </div>
 
       {showSend && (

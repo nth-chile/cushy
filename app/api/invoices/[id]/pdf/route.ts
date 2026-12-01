@@ -4,9 +4,10 @@ import { eq, desc } from "drizzle-orm";
 import { InvoicePDF } from "@/lib/pdf/invoice";
 import { renderToBuffer } from "@react-pdf/renderer";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const invoiceId = Number(id);
+  const download = new URL(req.url).searchParams.has("download");
   const [invoice] = await db.select().from(invoices).where(eq(invoices.id, invoiceId));
   if (!invoice) return new Response("not found", { status: 404 });
 
@@ -49,7 +50,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return new Response(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="invoice-${invoice.number}.pdf"`,
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="invoice-${invoice.number}.pdf"`,
+      "Cache-Control": "no-store",
     },
   });
 }
